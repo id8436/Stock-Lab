@@ -6,7 +6,7 @@ else:
     import requests
 import pandas as pd
 import FinanceDataReader as fdr  # 이 친구는 크립토만 아니면 종목코드로 시장 파악 가능.(모든 시장에서 종목코드는 안겹치는듯)
-from j1_data_pipeline.step01_get_origin_data import base_paremeter
+from j1_data_pipeline.step01_get_origin_data import market_info
 
 
 class InfoMachine:
@@ -69,8 +69,9 @@ class InfoMachine:
             df[0] = df[0] + pd.Timedelta(hours=9)  # 한국시간은 +9 해주어야 함.
             # 원하는 포멧으로 보려면 인덱스를 문자열로 바꾸어주어야 하는데, 그러면 시간 비교에서 에러가 남. => 보일 때에만 변환하기.
             # df[0] = df[0].apply(lambda x: time.strftime('%y.%m.%d %H:%M', time.localtime(x)))
-            df.rename(columns={0: 'time', 1: "open", 2: "close", 3: "high", 4: "low", 5: "volume"}, inplace=True)
-            df = df.set_index('time').dropna()
+            df.rename(columns={0: 'Time', 1: "Open", 2: "Close", 3: "High", 4: "Low", 5: "Volume"}, inplace=True)
+            df = df.set_index('Time')[['Open', 'High', 'Low', 'Close', 'Volume']].dropna()
+
             # 인덱스를 datetime으로 변환
             df.index = pd.to_datetime(df.index, format='%y.%m.%d %H:%M')
         except KeyError:
@@ -119,6 +120,11 @@ if __name__ == "__main__":
         print(name)
         print(datetime.now())
         price_df = info_machine.get_price_df(interval='24h', code='BTC', payment_currency='KRW',
+                                             data_from='2024-10-03', data_to='2024-12-03')
+        print(price_df)
+        print(datetime.now())
+
+        price_df = info_machine.get_price_df(interval='1m', code='BTC', payment_currency='KRW',
                                              data_from='2024-10-03', data_to='2024-12-03')
         print(price_df)
         print(datetime.now())

@@ -6,7 +6,7 @@ trading_machine = Machine()
 from j1_data_pipeline.step02_preprocessing.from_data import normalize_final_to_one as Data_preprocesser
 from j2_strategy.gradient_change import lowerThanMean_PlusGradient as Logic_machine
 
-from j3_back_test.test_machine.bithumb import Test_machine
+from j3_0_back_test.test_machine.bithumb import Test_machine
 test_machine = Test_machine(assets={'krw':1000000.0})
 def do_logic(params, batch=300):
     """

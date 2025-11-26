@@ -3,9 +3,9 @@ import pandas as pd
 
 def normalize_final_to_one(base_df):
     '''모든 값을 최종값으로 나눈다. 비교를 위한 규격화를 위해.(볼륨 제외.)'''
-    last_close = base_df['close'].iloc[-1]  # 마지막 close 값
+    last_close = base_df['Close'].iloc[-1]  # 마지막 close 값
     df_normalized = base_df.copy()  # 원본 데이터프레임 복사
-    df_normalized[['open', 'close', 'high', 'low']] = base_df[['open', 'close', 'high', 'low']].div(last_close)
+    df_normalized[['Open', 'Close', 'High', 'Low']] = base_df[['Open', 'Close', 'High', 'Low']].div(last_close)
     restore_info = float(last_close)
     return df_normalized, restore_info
 def normalize_final_to_one_restore(df_normalized, restore_info):
@@ -13,7 +13,7 @@ def normalize_final_to_one_restore(df_normalized, restore_info):
     df_restored = df_normalized.copy() # 정규화된 데이터프레임 복사
 
     # 정규화했던 컬럼들을 다시 last_close 값으로 곱해 원래 값으로 되돌림
-    df_restored[['open', 'close', 'high', 'low']] = df_normalized[['open', 'close', 'high', 'low']].mul(restore_info)
+    df_restored[['Open', 'Close', 'High', 'Low']] = df_normalized[['Open', 'Close', 'High', 'Low']].mul(restore_info)
     return df_restored
 
 

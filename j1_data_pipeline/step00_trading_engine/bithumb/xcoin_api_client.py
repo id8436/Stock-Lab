@@ -5,8 +5,11 @@ import hmac, hashlib
 import urllib.parse
 #import pycurl
 # import requests
-from j1_data_pipeline.step00_trading_engine import replace_requests as requests
-
+from j0_personal_setting import secret
+if secret.mode == 'school':
+    from j1_data_pipeline.step00_trading_engine import replace_requests as requests
+else:
+    import requests
 
 class XCoinAPI:
     api_url = "https://api.bithumb.com";

@@ -1,7 +1,7 @@
 import datetime
 
 from j1_data_pipeline.step00_trading_engine.bithumb.xcoin_api_client import *
-from . import base_info
+from j1_data_pipeline.step00_trading_engine.bithumb import base_info
 import pybithumb
 import pandas as pd
 import math
@@ -323,11 +323,12 @@ if __name__ == '__main__':  # 테스트용.
     price, corrected_unit = machine.set_unit(num_coin=coin_num, coin="DOGE")
     print(f"  ▶ 정리된 가격: {price}, 정리된 수량: {corrected_unit}")
 
-    # 지정가 팔기 점검. (시장가로 사고 지정가로 팔기.)
-    a= machine.market_buy(currency="DOGE", unit=corrected_unit, payment_currency="KRW")
-    print(a)
-    target_price = price * 1.02
-    target_price, _ = machine.set_unit(current=target_price, coin="DOGE")
-    print(target_price)
-    a = machine.limits_sell(currency='DOGE', unit=corrected_unit, price=target_price ,payment_currency="KRW")
-    print(a)
+    # # 지정가 팔기 점검. (시장가로 사고 지정가로 팔기.)
+    # a= machine.market_buy(currency="DOGE", unit=corrected_unit, payment_currency="KRW")
+    # print(a)
+    # target_price = price * 1.02
+    # target_price, _ = machine.set_unit(current=target_price, coin="DOGE")
+    # print(target_price)
+    # a = machine.limits_sell(currency='DOGE', unit=corrected_unit, price=target_price ,payment_currency="KRW")
+    # print(a)
+    print(machine.get_candle_stick(chart_intervals='1m', order_currency="BTC", payment_currency="KRW"))

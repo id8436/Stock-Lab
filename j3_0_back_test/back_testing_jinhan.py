@@ -9,7 +9,7 @@ trading_machine = Trade_machine.Machine()  # 실제로 사용하는 트레이드
 
 Data_machine = Data_machine(asset_type='crypto')
 # DB 설정 관련.
-from j3_back_test.dbmanager import DBManager
+from j3_0_back_test.step03_back_tasting.db_manager import DBManager
 db_manager = DBManager()
 # 파라미터 조합 관련.
 import itertools
@@ -23,7 +23,7 @@ keys, values = zip(*param_grid.items())
 param_combinations = [dict(zip(keys, v)) for v in itertools.product(*values)]
 
 class Test():
-    def __init__(self, params, start='2025-08-01 00:00:00', end='2025-08-31 23:59:59'):
+    def __init__(self, params, start='2025-09-01 00:00:00', end='2025-09-30 23:59:59'):
         # input 지정.
         self.start = start
         self.end = end
@@ -34,7 +34,7 @@ class Test():
 
         # 기초 가정값 설정.
         self.assets = {'krw': 1000000}
-        from j3_back_test.test_machine import bithumb
+        from j3_0_back_test.test_machine import bithumb
         self.trade_machine = bithumb.Test_machine(self.assets)
 
     def test_determine_and_sell(self):
@@ -117,14 +117,12 @@ class Test():
 
 if __name__ == "__main__":
     # 이건 그냥 테스트. 작동 여부 확인용.
-    params = {  # 25.9.5일자 가장 좋았던 결과.
-        'param1': 930,
-        'param2': 10,
-        'param3': 0.0025,
-        'param4': 0.0845,
+    params = {  # 25.9.15일자 가장 좋았던 결과.
+        'param1': 1400,
+        'param2': 40,
+        'param3': 0.007,
+        'param4': 0.079,
     }
     test = Test(params=params, start='2025-08-01 00:00:00', end='2025-08-31 23:59:00')
     test.test_determine_and_sell()  # 가상 사고 팔기 진행.
-    # test_machine.get_ticker_list()
-
-    # test.test_determine_and_sell()
+    print(test.assets.get('krw', 0))  # 튜닝함수에서 기준으로 삼는 값.

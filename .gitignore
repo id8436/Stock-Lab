@@ -5,7 +5,7 @@ __pycache__/
 
 # 비밀키 등등. 전략도 배제해야 할까?
 j0_personal_setting/
-j5_personal_trading/
+#j5_personal_trading/
 
 # Virtual environment
 # Secret files

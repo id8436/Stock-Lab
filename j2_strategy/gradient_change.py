@@ -24,12 +24,12 @@ def lowerThanMean_PlusGradient(data_df, restore_info, **params):
 
     # 논리의 재료들.
     mean_price = 0  # 평균가를 담기 위한 변수
-    current = data_df.iloc[-1]['close']
-    last = data_df.iloc[-recent_check_interval ]['close']
-    little_ago = data_df.iloc[-interval]['close']
+    current = data_df.iloc[-1]['Close']
+    last = data_df.iloc[-recent_check_interval ]['Close']
+    little_ago = data_df.iloc[-interval]['Close']
 
     # 일정 구간으로부터의 평균.
-    mean_price = data_df.iloc[-interval:]['close'].mean()
+    mean_price = data_df.iloc[-interval:]['Close'].mean()
     # 중간지점까지의 기울기 구하기
     # grad = (last - little_ago) / interval
     recent_grad = (current - last) / recent_check_interval

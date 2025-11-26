@@ -30,10 +30,10 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from j0_personal_setting import secret
 from sqlalchemy import create_engine
 engine = create_engine("mysql+pymysql://{user}:{pw}@{domain}/{db}"
-                       .format(user=secret.db_info['user'],  # sql 계정 입력.
-                               domain=secret.db_info['host'],  # 도메인 주소
-                               pw=secret.db_info['password'],  # sql 비밀번호 입력.
-                               db=secret.db_info['database']))  # 연결할 db이름 입력.
+                       .format(user=secret.db_user,  # sql 계정 입력.
+                               domain=secret.db_host,  # 도메인 주소
+                               pw=secret.db_password,  # sql 비밀번호 입력.
+                               db=secret.db_name))  # 연결할 db이름 입력.
 from sqlalchemy import text
 def table_create_or_use (table_name, df, con):
     if df.empty:
@@ -143,21 +143,21 @@ def df_upsert_to_table(table_name, df, con):
             finally:
                 cursor.close()
 
-
-import pandas as pd
-pd.set_option('display.max_columns', None)
-##### 크립토 데이터 저장.
-from j1_data_pipeline.step01_get_origin_data.base_data_machine import InfoMachine
-machine = InfoMachine(asset_type='crypto')
-for ticker in tickers_block['crypto']:
-    price_df = machine.get_price_df(interval='1m', code=ticker, payment_currency='KRW')
-    print(price_df)
-    try:
-        table_name = f'crypto_{ticker}'
-        df_upsert_to_table(table_name, price_df, engine)
-    except Exception as e:
-        print(e)
-        pass
+if __name__ == "__main__":
+    import pandas as pd
+    pd.set_option('display.max_columns', None)
+    ##### 크립토 데이터 저장.
+    from j1_data_pipeline.step01_get_origin_data.base_data_machine import InfoMachine
+    machine = InfoMachine(asset_type='crypto')
+    for ticker in tickers_block['crypto']:
+        price_df = machine.get_price_df(interval='1m', code=ticker, payment_currency='KRW')
+        print(price_df)
+        try:
+            table_name = f'crypto_{ticker}'
+            df_upsert_to_table(table_name, price_df, engine)
+        except Exception as e:
+            print(e)
+            pass
 
 
 '''나중에 주식 데이터도 분봉으로 가져오는 게 가능해지면 꺼내자.

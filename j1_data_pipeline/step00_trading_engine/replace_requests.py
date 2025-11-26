@@ -19,27 +19,31 @@ def post(url, data=None, json=None, **kwargs):
 
 def request(method, url, **kwargs):
     # 1. 클라이언트가 요청한 정보를 프록시 서버가 알아들을 수 있는 형태로 만들기
+
+    # json 데이터를 문자열로 변환
+    json_data = kwargs.get('json')
+    if json_data is not None:
+        json_data = json.dumps(json_data)
+
     proxy_payload = {
         'target_url': url,           # 원래 요청하려던 URL
         'method': method,            # HTTP 메소드
         'params': kwargs.get('params', {}),   # GET 파라미터
         'headers': kwargs.get('headers', {}),  # 요청 헤더
         'data': kwargs.get('data'),           # POST/PUT 데이터 (폼 데이터)
-        'json': kwargs.get('json'),           # POST/PUT 데이터 (JSON)
+        'json': json_data,           # POST/PUT 데이터 (JSON 문자열) # 프록시 서버가 기대하는 'json' 키 사용
         # TODO: 필요하다면 다른 정보도 추가 (쿠키, 인증 정보 등)
     }
 
     # 2. 프록시 서버로 POST 요청 보내기
-    # 여기서 발생하는 4xx/5xx 에러는 HTTPError로 raise_for_status()에서 발생
+    # 일반 requests처럼 작동하도록 raise_for_status() 자동 호출 제거
     response = requests.post(
         proxy_url,
         json=proxy_payload,
     )
 
-    # 2xx 상태 코드가 아니면 requests.exceptions.HTTPError 발생
-    # 이 예외는 이 함수를 호출한 곳(아래 if __name__ == '__main__': 블록)에서 잡을 것임
-    response.raise_for_status()
-
+    # 자동으로 에러를 발생시키지 않고 response 객체를 그대로 반환
+    # 사용자가 필요시 response.raise_for_status()를 직접 호출할 수 있음
     return response
 
 

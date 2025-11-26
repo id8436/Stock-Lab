@@ -1,3 +1,0 @@
-기본적으로 time + OCHLV 형태로 dataframe으로 반환.
-시간은 "2024-11-12" 형태.
-base_data_machine의 클래스를 상속해서 만들면 편함.
