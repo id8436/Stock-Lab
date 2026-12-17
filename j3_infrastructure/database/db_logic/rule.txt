@@ -1,0 +1,9 @@
+This file extends AI_SPEC.md and cannot override it.
+
+DB 관련 로직에 대한 기본 규칙.
+- 다음 변수들을 받아 내부에서 저장 로직을 실행한다.
+ticker_list, start_time, end_time, # step01_config.py 에서 지정.
+db_client, broker_match  # 이후 단계 config에서 지정.
+
+- 사실, config 안에 다 넣어서 모든 걸 지정해버릴 수 있지만... 기능 확인 차원에선 따로 보고 싶을 때가 있으니... 변수가 많지 않으니, 그냥 나누어둔다.
+- db_client에 따라 저장방식 결정.

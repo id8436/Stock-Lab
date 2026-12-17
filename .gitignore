@@ -1,44 +1,51 @@
-# Byte-compiled / optimized / DLL files
+# Python cache/build
 __pycache__/
 *.py[cod]
 *$py.class
+dist/
+build/
+*.spec
 
-# 비밀키 등등. 전략도 배제해야 할까?
-j0_personal_setting/
-#j5_personal_trading/
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
 
-# Virtual environment
-# Secret files
+# Local private configuration
 .env
 *.env
 secrets.json
+j0_config/secret.py
+j0_config/step01_import_secret_info.py
+j0_config/step02_fill_account_info.py
 
-# IDE settings
-.vscode/
-.idea/
-*.sublime-project
-*.sublime-workspace
-
-# Logs and databases
+# Local runtime artifacts
+**/results/
+**/logs/
+**/personal/
 *.log
+
+# Local DB/cache files
 *.sqlite3
 *.db
+j0_config/personal_data/
+j4_do_strategies/rebalancing_fixed/personal_data/
 
-# MyPy, Pylint, Coverage, etc.
+# Test/cache tooling
 .mypy_cache/
 .pytest_cache/
 coverage.xml
 htmlcov/
 
-# PyInstaller
-dist/
-build/
-*.spec
-
-# VSCode local history
+# IDE/editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
 .history/
 
-# OneDrive & other cloud junk
+# OS/cloud temp
 *.tmp
 *.bak
 ~$*

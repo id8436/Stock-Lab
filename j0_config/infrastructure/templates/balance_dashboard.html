@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>계좌 대시보드</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f8f9fa; }
+        .container { margin-top: 2rem; margin-bottom: 2rem; }
+        .card { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); margin-bottom: 1.5rem; }
+        .tab-content { padding: 1.5rem; background: white; border-radius: 0.5rem; }
+        .nav-pills .nav-link.active { background-color: #0d6efd; }
+        .nav-pills .nav-link { color: #495057; }
+        .table thead th { background-color: #f8f9fa; border-bottom: 2px solid #dee2e6; }
+        .summary-card { text-align: center; padding: 1.5rem; }
+        .summary-value { font-size: 1.5rem; font-weight: bold; color: #0d6efd; }
+        .summary-label { font-size: 0.875rem; color: #6c757d; text-transform: uppercase; }
+        .chart-container { position: relative; height: 300px; width: 100%; }
+        .timestamp { font-size: 0.875rem; color: #6c757d; }
+        .search-box { margin-bottom: 1rem; }
+        .asset-table th { cursor: pointer; white-space: nowrap; }
+        .asset-table th::after { content: ' ↕'; color: #adb5bd; font-size: 0.8em; }
+        .asset-table th[aria-sort="ascending"]::after { content: ' ↑'; color: #0d6efd; }
+        .asset-table th[aria-sort="descending"]::after { content: ' ↓'; color: #0d6efd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>계좌 대시보드</h1>
+            <div class="timestamp">최근 업데이트: {{ dashboard.timestamp }}</div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row mb-4">
+            {% for acc in dashboard.accounts %}
+            <div class="col-md-4">
+                <div class="card summary-card">
+                    <div class="summary-label">{{ acc.name }} 총 평가금액</div>
+                    <div class="summary-value">{{ acc.meta['총 평가금액'] if acc.meta['총 평가um액'] != '-' else 'N/A' }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+            {% for acc in dashboard.accounts %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if loop.first %}active{% endif %}"
+                            id="pills-{{ loop.index0 }}-tab"
+                            data-bs-toggle="pill"
+                            data-bs-target="#pills-{{ loop.index0 }}"
+                            type="button" role="tab">{{ acc.name }}</button>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="pills-tabContent">
+            {% for acc in dashboard.accounts %}
+                <div class="tab-pane fade {% if loop.first %}show active{% endif %}"
+                     id="pills-{{ loop.index0 }}"
+                     role="tabpanel">
+
+                    <div class="row">
+                        <!-- Left: Info & Table -->
+                        <div class="col-lg-8">
+                            <div class="card p-3 mb-3">
+                                <h5 class="card-title mb-3">계좌 정보</h5>
+                                <div class="row">
+                                    {% for k,v in acc.meta.items() %}
+                                        <div class="col-sm-6 mb-2">
+                                            <strong>{{ k }}:</strong> {{ v }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="card p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="card-title mb-0">자산 내역</h5>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <input type="text" class="form-control form-control-sm search-box"
+                                               placeholder="자산 검색..."
+                                               onkeyup="filterTable(this)">
+                                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap"
+                                                data-account-name="{{ acc.name }}"
+                                                onclick="copyTableForAI(this)">AI용 데이터 복사</button>
+                                    </div>
+                                </div>
+                                <div class="copy-status small text-success mb-2" role="status" aria-live="polite"></div>
+                                <div class="table-responsive">
+                                    {{ acc.table|safe }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Chart -->
+                        <div class="col-lg-4">
+                            <div class="card p-3">
+                                <h5 class="card-title mb-3">자산 비중</h5>
+                                <div class="chart-container">
+                                    <canvas id="chart-{{ loop.index0 }}"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Table Filtering Function
+        function filterTable(input) {
+            var filter = input.value.toUpperCase();
+            var table = input.closest('.card').querySelector('table');
+            if (!table) return;
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var visible = false;
+                var td = tr[i].getElementsByTagName("td");
+                for (var j = 0; j < td.length; j++) {
+                    if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
+                        visible = true;
+                        break;
+                    }
+                }
+                tr[i].style.display = visible ? "" : "none";
+            }
+        }
+
+        function parseSortableNumber(value) {
+            var text = value.trim().replace(/,/g, '').replace(/[₩$€£¥%\s]/g, '');
+            if (!text || text === '-' || text === '—') return null;
+            var negative = /^\(.*\)$/.test(text);
+            if (negative) text = text.slice(1, -1);
+            if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return null;
+            var number = Number(text);
+            return Number.isFinite(number) ? (negative ? -number : number) : null;
+        }
+
+        function enableTableSorting(table) {
+            if (!table || !table.tHead || !table.tBodies.length) return;
+            table.classList.add('asset-table');
+            Array.from(table.tHead.rows[0].cells).forEach(function(header, columnIndex) {
+                header.setAttribute('tabindex', '0');
+                header.setAttribute('role', 'button');
+                header.setAttribute('aria-sort', 'none');
+
+                function sortColumn() {
+                    var body = table.tBodies[0];
+                    var rows = Array.from(body.rows);
+                    var direction = header.dataset.sortDirection === 'ascending' ? 'descending' : 'ascending';
+                    var multiplier = direction === 'ascending' ? 1 : -1;
+                    var values = rows.map(function(row, index) {
+                        var cell = row.cells[columnIndex];
+                        var text = cell ? cell.textContent.trim() : '';
+                        return { row: row, index: index, text: text, number: parseSortableNumber(text) };
+                    });
+                    var nonEmpty = values.filter(function(item) { return item.text !== ''; });
+                    var numeric = nonEmpty.length > 0 && nonEmpty.every(function(item) { return item.number !== null; });
+
+                    values.sort(function(a, b) {
+                        if (!a.text && !b.text) return a.index - b.index;
+                        if (!a.text) return 1;
+                        if (!b.text) return -1;
+                        var comparison = numeric
+                            ? a.number - b.number
+                            : a.text.localeCompare(b.text, 'ko', { numeric: true, sensitivity: 'base' });
+                        return comparison === 0 ? a.index - b.index : comparison * multiplier;
+                    });
+                    values.forEach(function(item) { body.appendChild(item.row); });
+
+                    Array.from(table.tHead.rows[0].cells).forEach(function(cell) {
+                        cell.setAttribute('aria-sort', 'none');
+                        delete cell.dataset.sortDirection;
+                    });
+                    header.dataset.sortDirection = direction;
+                    header.setAttribute('aria-sort', direction);
+                }
+
+                header.addEventListener('click', sortColumn);
+                header.addEventListener('keydown', function(event) {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        sortColumn();
+                    }
+                });
+            });
+        }
+
+        function copyTableForAI(button) {
+            var card = button.closest('.card');
+            var table = card.querySelector('table');
+            var status = card.querySelector('.copy-status');
+            if (!table) {
+                status.textContent = '복사할 자산 내역이 없습니다.';
+                return;
+            }
+
+            function markdownCell(cell) {
+                return cell.textContent.trim().replace(/\s+/g, ' ').replace(/\|/g, '\\|');
+            }
+
+            var headers = table.tHead ? Array.from(table.tHead.rows[0].cells).map(markdownCell) : [];
+            var lines = ['계좌 자산 내역', '- 계좌: ' + button.dataset.accountName];
+            var rows = Array.from(table.tBodies).flatMap(function(body) { return Array.from(body.rows); });
+            if (headers.length) {
+                lines.push('', '| ' + headers.join(' | ') + ' |');
+                lines.push('| ' + headers.map(function() { return '---'; }).join(' | ') + ' |');
+                rows.forEach(function(row) {
+                    lines.push('| ' + Array.from(row.cells).map(markdownCell).join(' | ') + ' |');
+                });
+            }
+            var text = lines.join('\n');
+            var copied = navigator.clipboard && window.isSecureContext
+                ? navigator.clipboard.writeText(text)
+                : Promise.reject();
+
+            copied.then(function() {
+                status.textContent = 'AI가 읽기 쉬운 Markdown 표를 복사했습니다.';
+            }).catch(function() {
+                var textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                var success = document.execCommand('copy');
+                textarea.remove();
+                status.textContent = success ? 'AI가 읽기 쉬운 Markdown 표를 복사했습니다.' : '복사에 실패했습니다. 브라우저 권한을 확인해 주세요.';
+            });
+        }
+
+        // Initialize Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.table-responsive table').forEach(enableTableSorting);
+            {% for acc in dashboard.accounts %}
+                {% if acc.chart_labels %}
+                new Chart(document.getElementById('chart-{{ loop.index0 }}'), {
+                    type: 'pie',
+                    data: {
+                        labels: {{ acc.chart_labels|tojson }},
+                        datasets: [{
+                            data: {{ acc.chart_values|tojson }},
+                            backgroundColor: [
+                                '#0d6efd', '#6610f2', '#6f42c1', '#d63384', '#dc3545',
+                                '#fd7e14', '#ffc107', '#ffc107', '#20c997', '#20c997'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+                {% endif %}
+            {% endfor %}
+        });
+    </script>
+</body>
+</html>

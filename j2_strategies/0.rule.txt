@@ -1,0 +1,25 @@
+This file extends AI_SPEC.md and cannot override it.
+
+- 여기선 다양한 기초 전략들에 대한 함수를 작성한다.
+들어오는 값으로 분단위, 일단위 데이터를 구분해주고, 여기선 기계적으로 수행만 한다.
+- 모든 기초 전략은 base의 기본 함수를 틀로 만들어진다.
+기본적인 return은 True 여부와 판매 목표가 설정.
+- 파일의 이름은 널리 통용되는 전략의 이름을 기준으로 한다.
+
+# 파라미터
+파라미터는... 숫자를 넣어서?? 일관적으로 최적화 찾으려면 가장 간단한 건 번호순이지.
+mapping을 통해서 숫자와 이름으로 파라미터 설정이 가능함.
+
+# 사용 # 전략 인스턴스 생성 # param1 형식으로도 가능함.
+strategy = GradientChangeStrategy(
+    interval=30,
+    recent_check_interval=5,
+    weight=0.02,
+    target_price_ratio=0.02
+)
+# 반환값(에 대한 설명 필요할듯;;?)
+
+## 디렉토리 설명.
+validated: 이미 유명한 전략.
+experimental: 실험적인 전략.
+archived: 사용 중단.(안쓸만큼 조잡하지만, 기록은 남기자.)

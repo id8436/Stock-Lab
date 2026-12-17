@@ -1,0 +1,6 @@
+This file extends AI_SPEC.md and cannot override it.
+
+# 전략 디렉토리 설명
+- validated: 이미 유명한 검증된 전략.
+- experimental: 실험적인 전략.
+- archived: 사용 중단된 전략 (레거시 참고용).

@@ -1,0 +1,7 @@
+# Keep private credentials and runtime authentication data out of AI context.
+/j0_config/step02_fill_account_info.py
+/j0_config/secret.py
+/j0_config/personal_data/
+**/.env
+**/.env.*
+**/secrets.json

@@ -1,0 +1,18 @@
+This file extends AI_SPEC.md and cannot override it.
+
+- 모든 api의 최종 이용 형태는 각 디렉토리의 client.py로 만든다.
+- 이 client.py 안의 Broker는 core/base_client_frame의 BrokerBase를 기반으로 만들어진다.
+
+- 기본 데이터는 dataframe으로 반환한다.
+* 인덱스는 time(pd.to_datetime) 형태로.("2024-11-12" 형태.)
+* + OHLCV(시고저종량) 형태로.
+예시.
+             Open   High    Low  Close    Volume
+Time
+2025-09-19  81100  81200  79600  79700  20898386
+2025-09-18  79100  80500  78600  80500  25619035
+                            Open         High          Low        Close  \
+Time
+2025-09-19 20:48:00  162250000.0  162250000.0  162200000.0  162220000.0
+
+시간은 무조건 2025-09-19 20:48:00 형태임.
